@@ -37,6 +37,11 @@ jobs:
             buildName: DeepSpacePioneers
             subtarget: ''
             archiveName: DeepSpacePioneers-Windows-Client.zip
+          - name: macos-client
+            targetPlatform: StandaloneOSX
+            buildName: DeepSpacePioneers
+            subtarget: ''
+            archiveName: DeepSpacePioneers-macOS-Client.zip
 
     steps:
       - name: Free disk space on runner
@@ -77,7 +82,7 @@ jobs:
           if [[ "${{ matrix.archiveName }}" == *.tar.gz ]]; then
             tar -czf "dist/${{ matrix.archiveName }}" -C "$BUILD_DIR" .
           else
-            (cd "$BUILD_DIR" && zip -r "../../dist/${{ matrix.archiveName }}" .)
+            (cd "$BUILD_DIR" && zip -ry "../../dist/${{ matrix.archiveName }}" .)
           fi
           ls -lh dist/
 
