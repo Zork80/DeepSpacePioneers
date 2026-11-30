@@ -18,6 +18,7 @@ namespace EditorTools
         public static readonly string LinuxClientPath = "Builds/Linux_Client/DeepSpacePioneers.x86_64";
         public static readonly string LinuxServerPath = "Builds/Linux_DedicatedServer/DeepSpacePioneers_Server.x86_64";
         public static readonly string WindowsClientPath = "Builds/Windows_Client/DeepSpacePioneers.exe";
+        public static readonly string MacOSClientPath = "Builds/macOS_Client/DeepSpacePioneers.app";
 
         private static StandaloneBuildSubtarget _lastSubtarget;
         private static UnityEditor.BuildTarget _lastTarget;
@@ -50,6 +51,7 @@ namespace EditorTools
             Directory.CreateDirectory(Path.Combine(root, "Builds", "Linux_Client"));
             Directory.CreateDirectory(Path.Combine(root, "Builds", "Linux_DedicatedServer"));
             Directory.CreateDirectory(Path.Combine(root, "Builds", "Windows_Client"));
+            Directory.CreateDirectory(Path.Combine(root, "Builds", "macOS_Client"));
         }
 
         public static string GetSuggestedPath(UnityEditor.BuildTarget target, StandaloneBuildSubtarget subtarget)
@@ -69,6 +71,10 @@ namespace EditorTools
                 // Pointing to 'Builds/Windows_Client' pre-fills 'Windows_Client' as the folder name.
                 return Path.Combine(root, "Builds", "Windows_Client");
             }
+            if (target == UnityEditor.BuildTarget.StandaloneOSX)
+            {
+                return Path.Combine(root, MacOSClientPath);
+            }
             return Path.Combine(root, "Builds", "Default", "DeepSpacePioneers");
         }
 
@@ -84,6 +90,9 @@ namespace EditorTools
 
             // Windows build location (Folder path for Unity's SaveFolderPanel on Linux)
             EditorUserBuildSettings.SetBuildLocation(UnityEditor.BuildTarget.StandaloneWindows64, Path.Combine(root, "Builds", "Windows_Client"));
+
+            // macOS build location
+            EditorUserBuildSettings.SetBuildLocation(UnityEditor.BuildTarget.StandaloneOSX, Path.Combine(root, MacOSClientPath));
         }
 
         public static void SyncBuildLocation(UnityEditor.BuildTarget target, StandaloneBuildSubtarget subtarget)
@@ -248,6 +257,12 @@ namespace EditorTools
         public static void BuildWindowsClient()
         {
             PerformBuild(UnityEditor.BuildTarget.StandaloneWindows64, StandaloneBuildSubtarget.Player, WindowsClientPath, "Windows Client");
+        }
+
+        [MenuItem("Build/4. Build macOS Client (to Builds/macOS_Client/)", false, 13)]
+        public static void BuildMacOSClient()
+        {
+            PerformBuild(UnityEditor.BuildTarget.StandaloneOSX, StandaloneBuildSubtarget.Player, MacOSClientPath, "macOS Client");
         }
 
         [MenuItem("Build/Clean Root Directory Artifacts", false, 30)]
