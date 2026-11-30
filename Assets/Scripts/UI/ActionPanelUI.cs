@@ -59,15 +59,8 @@ public class ActionPanelUI : MonoBehaviour
     private Tri _contextTargetTri;
     private bool _contextIsColony;
 
-    private GameObject _tradeAndBuildToggleRow;
-    private Button _buildCategoryToggleBtn;
-    private Text _buildCategoryToggleText;
-    private Button _tradeCategoryToggleBtn;
-    private Text _tradeCategoryToggleText;
     private GameObject _buildContainer;
     private GameObject _tradeContainer;
-    private bool _isBuildExpanded = true;
-    private bool _isTradeExpanded = true;
 
     private Button _colonyShipButton;
     private Button _tradeShipButton;
@@ -257,51 +250,6 @@ public class ActionPanelUI : MonoBehaviour
         _tradeAndBuildContextButtonText = _tradeAndBuildContextButton.GetComponentInChildren<Text>();
         _tradeAndBuildContextContainer.SetActive(false);
 
-        // Category Toggle Row: [ Bauen ▲ ] [ Handeln ▲ ]
-        _tradeAndBuildToggleRow = UIFactory.CreateElement("CategoryToggleRow", _tradeAndBuildPanel.transform, typeof(LayoutElement));
-        LayoutElement toggleRowLayout = _tradeAndBuildToggleRow.GetComponent<LayoutElement>();
-        toggleRowLayout.preferredHeight = 24f;
-        toggleRowLayout.minHeight = 24f;
-        HorizontalLayoutGroup toggleGroup = UIFactory.AddHorizontalLayout(_tradeAndBuildToggleRow, spacing: 4f, padding: 0);
-        toggleGroup.childAlignment = TextAnchor.MiddleCenter;
-        toggleGroup.childForceExpandHeight = true;
-
-        _buildCategoryToggleBtn = UIFactory.CreateButton(
-            _tradeAndBuildToggleRow.transform,
-            _font,
-            "▲ " + UIStrings.BuildCategory.GetText(),
-            ToggleBuildCategory,
-            new Color(0.14f, 0.32f, 0.5f, 1f),
-            fontSize: 11,
-            preferredHeight: 24f);
-        _buildCategoryToggleBtn.navigation = new Navigation { mode = Navigation.Mode.None };
-        LayoutElement bLayout = _buildCategoryToggleBtn.GetComponent<LayoutElement>();
-        bLayout.preferredWidth = 118f;
-        bLayout.preferredHeight = 24f;
-        bLayout.minHeight = 24f;
-        bLayout.flexibleWidth = 1f;
-        bLayout.flexibleHeight = 0f;
-        _buildCategoryToggleText = _buildCategoryToggleBtn.GetComponentInChildren<Text>();
-        _buildCategoryToggleText.fontStyle = FontStyle.Bold;
-
-        _tradeCategoryToggleBtn = UIFactory.CreateButton(
-            _tradeAndBuildToggleRow.transform,
-            _font,
-            "▲ " + UIStrings.TradeCategory.GetText(),
-            ToggleTradeCategory,
-            new Color(0.14f, 0.32f, 0.5f, 1f),
-            fontSize: 11,
-            preferredHeight: 24f);
-        _tradeCategoryToggleBtn.navigation = new Navigation { mode = Navigation.Mode.None };
-        LayoutElement tLayout = _tradeCategoryToggleBtn.GetComponent<LayoutElement>();
-        tLayout.preferredWidth = 118f;
-        tLayout.preferredHeight = 24f;
-        tLayout.minHeight = 24f;
-        tLayout.flexibleWidth = 1f;
-        tLayout.flexibleHeight = 0f;
-        _tradeCategoryToggleText = _tradeCategoryToggleBtn.GetComponentInChildren<Text>();
-        _tradeCategoryToggleText.fontStyle = FontStyle.Bold;
-
         // --- Bau-Container ---
         _buildContainer = UIFactory.CreateElement("BuildContainer", _tradeAndBuildPanel.transform);
         UIFactory.AddVerticalLayout(_buildContainer, spacing: 4f, padding: 0);
@@ -404,75 +352,20 @@ public class ActionPanelUI : MonoBehaviour
         _tradeAndBuildPanel.SetActive(false);
     }
 
-    private void ToggleBuildCategory()
-    {
-        _isBuildExpanded = !_isBuildExpanded;
-        UpdateCategoryToggles();
-    }
-
-    private void ToggleTradeCategory()
-    {
-        _isTradeExpanded = !_isTradeExpanded;
-        UpdateCategoryToggles();
-    }
-
-    private void UpdateCategoryToggles()
-    {
-        if (_buildCategoryToggleText != null)
-        {
-            _buildCategoryToggleText.text = (_isBuildExpanded ? "▲ " : "▼ ") + UIStrings.BuildCategory.GetText();
-        }
-        if (_buildCategoryToggleBtn != null)
-        {
-            Image img = _buildCategoryToggleBtn.GetComponent<Image>();
-            if (img != null)
-            {
-                img.color = _isBuildExpanded ? new Color(0.16f, 0.38f, 0.58f, 1f) : new Color(0.08f, 0.18f, 0.28f, 0.8f);
-            }
-        }
-        if (_buildContainer != null)
-        {
-            _buildContainer.SetActive(_isBuildExpanded);
-        }
-
-        if (_tradeCategoryToggleText != null)
-        {
-            _tradeCategoryToggleText.text = (_isTradeExpanded ? "▲ " : "▼ ") + UIStrings.TradeCategory.GetText();
-        }
-        if (_tradeCategoryToggleBtn != null)
-        {
-            Image img = _tradeCategoryToggleBtn.GetComponent<Image>();
-            if (img != null)
-            {
-                img.color = _isTradeExpanded ? new Color(0.16f, 0.38f, 0.58f, 1f) : new Color(0.08f, 0.18f, 0.28f, 0.8f);
-            }
-        }
-        if (_tradeContainer != null)
-        {
-            _tradeContainer.SetActive(_isTradeExpanded);
-        }
-
-        UpdateTradeAndBuildHeight();
-    }
-
     private void UpdateTradeAndBuildHeight()
     {
-        float h = 68f; // prompt (32f) + togglerow (24f) + spacing (8f) + padding (4f)
+        float h = 40f + 96f + 32f; // prompt (32f) + spacing/padding (8f) + 3 build rows (96f) + trade row (32f)
         if (_tradeAndBuildContextContainer != null && _tradeAndBuildContextContainer.activeSelf)
         {
             h += 32f;
         }
-        if (_isBuildExpanded)
+        if (_deployCapturedShipRow != null && _deployCapturedShipRow.activeSelf)
         {
-            h += 96f; // 3 rows * ~32f
+            h += 30f;
         }
-        if (_isTradeExpanded)
+        if (_diplomatRow != null && _diplomatRow.activeSelf)
         {
-            h += 32f; // trade row
-            if (_diplomatRow != null && _diplomatRow.activeSelf)
-            {
-                h += 30f;
-            }
+            h += 30f;
         }
         SetPanelHeight(h, h);
     }
@@ -885,7 +778,7 @@ public class ActionPanelUI : MonoBehaviour
             _diplomatRow.SetActive(false);
         }
 
-        UpdateCategoryToggles();
+        UpdateTradeAndBuildHeight();
     }
 
     private void ShowFlightPhase(Player player, Unit selectedUnit)
@@ -1055,15 +948,6 @@ public class ActionPanelUI : MonoBehaviour
         if (_rollDiceButton != null) _rollDiceButton.GetComponentInChildren<Text>().text = UIStrings.RollProductionDiceButton.GetText();
         if (_cancelPlacementButton != null) _cancelPlacementButton.GetComponentInChildren<Text>().text = UIStrings.Cancel.GetText();
         if (_tradeAndBuildPromptText != null) _tradeAndBuildPromptText.text = UIStrings.TradeAndBuildInstruction.GetText();
-
-        if (_buildCategoryToggleText != null)
-        {
-            _buildCategoryToggleText.text = (_isBuildExpanded ? "▲ " : "▼ ") + UIStrings.BuildCategory.GetText();
-        }
-        if (_tradeCategoryToggleText != null)
-        {
-            _tradeCategoryToggleText.text = (_isTradeExpanded ? "▲ " : "▼ ") + UIStrings.TradeCategory.GetText();
-        }
 
         if (_colonyShipButton != null) _colonyShipButton.GetComponentInChildren<Text>().text = UIStrings.ColonyShip.GetText();
         if (_tradeShipButton != null) _tradeShipButton.GetComponentInChildren<Text>().text = UIStrings.TradeShip.GetText();
